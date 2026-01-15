@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="page-header">
+    <h2>月別集計レポート</h2>
+    <div>
+        <a href="/reports/monthly?month={{ prev_month }}" class="btn btn-secondary">&lt; 前月</a>
+        <span style="font-weight: 700; margin: 0 1rem; font-size: 1.2rem;">{{ current_month }}</span>
+        <a href="/reports/monthly?month={{ next_month }}" class="btn btn-secondary">次月 &gt;</a>
+    </div>
+</div>
+
+<div class="flex gap-2" style="margin-bottom: 2rem;">
+    <div class="card" style="flex: 1; text-align: center;">
+        <h3 style="font-size: 1rem; color: var(--text-light);">総支給見込み</h3>
+        <p style="font-size: 2rem; font-weight: 700; color: var(--primary-color);">¥{{ "{:,}".format(total_pay) }}</p>
+    </div>
+    <div class="card" style="flex: 1; text-align: center;">
+        <h3 style="font-size: 1rem; color: var(--text-light);">総勤務時間</h3>
+        <p style="font-size: 2rem; font-weight: 700;">{{ total_hours }} <span style="font-size: 1rem;">h</span></p>
+    </div>
+    <div class="card" style="flex: 1; text-align: center;">
+        <h3 style="font-size: 1rem; color: var(--text-light);">基本給合計</h3>
+        <p style="font-size: 1.5rem; font-weight: 600;">¥{{ "{:,}".format(total_base_pay) }}</p>
+    </div>
+    <div class="card" style="flex: 1; text-align: center;">
+        <h3 style="font-size: 1rem; color: var(--text-light);">交通費合計</h3>
+        <p style="font-size: 1.5rem; font-weight: 600;">¥{{ "{:,}".format(total_transport) }}</p>
+    </div>
+</div>
+
+<div class="card">
+    <table>
+        <thead>
+            <tr>
+                <th>日付</th>
+                <th>店舗</th>
+                <th>勤務時間 (h)</th>
+                <th>基本給</th>
+                <th>交通費</th>
+                <th>小計</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for report in daily_reports %}
+            <tr>
+                <td>{{ report.date }}</td>
+                <td>{{ report.store.name }}</td>
+                <td>{{ report.hours }}</td>
+                <td>¥{{ "{:,}".format(report.base_pay) }}</td>
+                <td>¥{{ "{:,}".format(report.transport) }}</td>
+                <td style="font-weight: 600;">¥{{ "{:,}".format(report.total) }}</td>
+            </tr>
+            {% else %}
+            <tr>
+                <td colspan="6" style="text-align: center; color: var(--text-light);">この月のシフトデータはありません。</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

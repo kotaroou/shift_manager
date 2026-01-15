@@ -1,0 +1,80 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="page-header">
+    <h2>シフト一覧</h2>
+    <a href="/shifts/new" class="btn btn-primary">シフト登録</a>
+</div>
+
+<div class="card">
+    <form action="/shifts" method="GET" class="flex gap-2 items-center" style="margin-bottom: 1rem; flex-wrap: wrap;">
+        <div>
+            <label for="start_date" style="display:inline; margin-right: 0.5rem;">期間:</label>
+            <input type="date" name="start_date"
+                value="{{ search_params.start_date if search_params.start_date else '' }}" style="width: auto;">
+            <span>~</span>
+            <input type="date" name="end_date" value="{{ search_params.end_date if search_params.end_date else '' }}"
+                style="width: auto;">
+        </div>
+        <div>
+            <select name="store_id" style="width: auto;">
+                <option value="">全ての店舗</option>
+                {% for store in stores %}
+                <option value="{{ store.id }}" {% if search_params.store_id|string==store.id|string %}selected{% endif
+                    %}>{{ store.name }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div>
+            <input type="text" name="keyword" placeholder="キーワード検索"
+                value="{{ search_params.keyword if search_params.keyword else '' }}" style="width: auto;">
+        </div>
+        <button type="submit" class="btn btn-secondary">検索</button>
+        <a href="/shifts" class="btn btn-secondary" style="margin-left: auto;">リセット</a>
+    </form>
+
+    <table>
+        <thead>
+            <tr>
+                <th>日付</th>
+                <th>店舗</th>
+                <th>時間</th>
+                <th>休憩</th>
+                <th>時給</th>
+                <th>交通費</th>
+                <th>メモ</th>
+                <th>操作</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for shift in shifts %}
+            <tr>
+                <td><strong>{{ shift.work_date }}</strong></td>
+                <td>{{ shift.store.name }}</td>
+                <td>{{ shift.start_time.strftime('%H:%M') }} - {{ shift.end_time.strftime('%H:%M') }}</td>
+                <td>{{ shift.break_minutes }}分</td>
+                <td>¥{{ shift.hourly_wage }}</td>
+                <td>¥{{ shift.transport_yen }}</td>
+                <td style="max-width: 200px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">{{
+                    shift.memo if shift.memo else '' }}</td>
+                <td>
+                    <div class="flex gap-2">
+                        <a href="/shifts/{{ shift.id }}/edit" class="btn btn-secondary"
+                            style="padding: 0.25rem 0.5rem; font-size: 0.8rem;">編集</a>
+                        <form action="/shifts/{{ shift.id }}/delete" method="POST"
+                            onsubmit="return confirm('削除しますか？');">
+                            <button type="submit" class="btn btn-danger"
+                                style="padding: 0.25rem 0.5rem; font-size: 0.8rem;">削除</button>
+                        </form>
+                    </div>
+                </td>
+            </tr>
+            {% else %}
+            <tr>
+                <td colspan="8" style="text-align: center; color: var(--text-light);">該当するシフトはありません。</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

@@ -1,0 +1,85 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="page-header">
+    <h2>
+        {% if shift and shift.id %}
+        シフト編集
+        {% else %}
+        シフト登録
+        {% endif %}
+    </h2>
+    <a href="/shifts" class="btn btn-secondary">一覧に戻る</a>
+</div>
+
+<div class="card" style="max-width: 600px; margin: 0 auto;">
+    {% if error %}
+    <div class="error-message">{{ error }}</div>
+    {% endif %}
+
+    <form action="{{ '/shifts/' ~ shift.id ~ '/edit' if shift and shift.id else '/shifts/new' }}" method="POST">
+        {% if shift and shift.id %}
+        <!-- ID is handled via URL but nice to track context -->
+        {% endif %}
+
+        <div class="form-group">
+            <label for="store_id">店舗</label>
+            <select id="store_id" name="store_id" required>
+                {% for store in stores %}
+                <option value="{{ store.id }}" {% if (form_data and form_data.store_id|string==store.id|string) or
+                    (shift and shift.store_id==store.id) %}selected{% endif %}>
+                    {{ store.name }}
+                </option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <div class="form-group">
+            <label for="work_date">勤務日</label>
+            <input type="date" id="work_date" name="work_date" required
+                value="{{ form_data.work_date if form_data else (shift.work_date if shift else '') }}">
+        </div>
+
+        <div class="flex gap-2">
+            <div class="form-group" style="flex: 1;">
+                <label for="start_time">開始時刻</label>
+                <input type="time" id="start_time" name="start_time" required
+                    value="{{ form_data.start_time if form_data else (shift.start_time.strftime('%H:%M') if shift else '') }}">
+            </div>
+            <div class="form-group" style="flex: 1;">
+                <label for="end_time">終了時刻</label>
+                <input type="time" id="end_time" name="end_time" required
+                    value="{{ form_data.end_time if form_data else (shift.end_time.strftime('%H:%M') if shift else '') }}">
+            </div>
+        </div>
+
+        <div class="flex gap-2">
+            <div class="form-group" style="flex: 1;">
+                <label for="break_minutes">休憩 (分)</label>
+                <input type="number" id="break_minutes" name="break_minutes" min="0" required
+                    value="{{ form_data.break_minutes if form_data else (shift.break_minutes if shift else '0') }}">
+            </div>
+            <div class="form-group" style="flex: 1;">
+                <label for="hourly_wage">時給 (円)</label>
+                <input type="number" id="hourly_wage" name="hourly_wage" min="1" required
+                    value="{{ form_data.hourly_wage if form_data else (shift.hourly_wage if shift else '1000') }}">
+            </div>
+            <div class="form-group" style="flex: 1;">
+                <label for="transport_yen">交通費 (円)</label>
+                <input type="number" id="transport_yen" name="transport_yen" min="0" required
+                    value="{{ form_data.transport_yen if form_data else (shift.transport_yen if shift else '0') }}">
+            </div>
+        </div>
+
+        <div class="form-group">
+            <label for="memo">メモ</label>
+            <textarea id="memo" name="memo"
+                rows="3">{{ form_data.memo if form_data else (shift.memo if shift else '') }}</textarea>
+        </div>
+
+        <div class="text-right">
+            <button type="submit" class="btn btn-primary">保存する</button>
+        </div>
+    </form>
+</div>
+{% endblock %}
